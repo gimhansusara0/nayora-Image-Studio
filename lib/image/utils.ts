@@ -1,10 +1,11 @@
 "use client";
 
-import heic2any from "heic2any";
-
 /**
  * Convert HEIC/HEIF (iPhone default) to JPEG.
  * Returns the original file untouched if it's not HEIC.
+ *
+ * heic2any touches `window` at module load, so it's dynamically imported
+ * only on the client when actually needed (avoids SSR crash on Vercel).
  */
 export async function ensureJpeg(file: File): Promise<File> {
   const isHeic =
@@ -14,6 +15,8 @@ export async function ensureJpeg(file: File): Promise<File> {
     /\.heif$/i.test(file.name);
 
   if (!isHeic) return file;
+
+  const heic2any = (await import("heic2any")).default;
 
   const blob = (await heic2any({
     blob: file,
